@@ -1,0 +1,174 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "fff7e17ef3d0a6cb3b4f",
+  "position": {
+    "x": 970,
+    "y": 225,
+    "z": 7000,
+    "height": 831,
+    "width": 926,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Primary_Diagnosis"
+                    }
+                  },
+                  "Property": "Primary_Diagnosis_Group"
+                }
+              },
+              "queryRef": "Dim_Primary_Diagnosis.Primary_Diagnosis_Group",
+              "nativeQueryRef": "Primary_Diagnosis_Group",
+              "displayName": "Primary Diagnosis Group"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Eligible Index Admissions"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Eligible Index Admissions",
+              "nativeQueryRef": "Eligible Index Admissions"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Eligible 30d Readmissions"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Eligible 30d Readmissions",
+              "nativeQueryRef": "Eligible 30d Readmissions"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "30-Day Readmission Rate %"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.30-Day Readmission Rate %",
+              "nativeQueryRef": "30-Day Readmission Rate %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "ALOS (Days)"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.ALOS (Days)",
+              "nativeQueryRef": "ALOS (Days)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "GMLOS (Days)"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.GMLOS (Days)",
+              "nativeQueryRef": "GMLOS (Days)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fact_Hospital_Encounters"
+                  }
+                },
+                "Property": "30-Day Readmission Rate %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Primary Diagnosis Drivers (Right-Click Row -> Drill Through)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

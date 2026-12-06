@@ -1,0 +1,131 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ReportSection0a17aa580e78979fbb66a878",
+  "displayName": "Patient Cohort Drill-Through",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F8FAFC'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "Filter381702e1cd65b181809167d6",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Primary_Diagnosis"
+              }
+            },
+            "Property": "Primary_Diagnosis_Group"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "Filterafc2afea3aee0773c66e337f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Age_Bracket"
+              }
+            },
+            "Property": "Age_Bracket"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "Filter17baeaabe065fef1ed39ae3d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_A1C_Stage"
+              }
+            },
+            "Property": "A1C_Stage_Label"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "Pod",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "Param_Filter381702e1cd65b181809167d6",
+        "boundFilter": "Filter381702e1cd65b181809167d6",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Primary_Diagnosis"
+              }
+            },
+            "Property": "Primary_Diagnosis_Group"
+          }
+        }
+      },
+      {
+        "name": "Param_Filterafc2afea3aee0773c66e337f",
+        "boundFilter": "Filterafc2afea3aee0773c66e337f",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Age_Bracket"
+              }
+            },
+            "Property": "Age_Bracket"
+          }
+        }
+      },
+      {
+        "name": "Param_Filter17baeaabe065fef1ed39ae3d",
+        "boundFilter": "Filter17baeaabe065fef1ed39ae3d",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_A1C_Stage"
+              }
+            },
+            "Property": "A1C_Stage_Label"
+          }
+        }
+      }
+    ]
+  }
+}

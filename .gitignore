@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+star_schema/hospital_vbc_star.sqlite3
+star_schema/csv/
+powerbi/.pbi/localSettings.json
+powerbi/**/cache.abf
+.DS_Store
+Thumbs.db

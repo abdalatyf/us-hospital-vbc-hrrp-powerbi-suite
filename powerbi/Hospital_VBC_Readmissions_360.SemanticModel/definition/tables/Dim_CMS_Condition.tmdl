@@ -1,0 +1,30 @@
+/// Six official CMS FY 2026 Hospital Readmissions Reduction Program clinical cohorts.
+table Dim_CMS_Condition
+
+	column Measure_Name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Measure_Name
+
+	column Condition_Short_Name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Condition_Short_Name
+
+	column Clinical_Domain
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Clinical_Domain
+
+	partition Dim_CMS_Condition = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Dim_CMS_Condition.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Measure_Name", type text}, {"Condition_Short_Name", type text}, {"Clinical_Domain", type text}})
+			in
+				#"Changed Types"

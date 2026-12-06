@@ -1,0 +1,147 @@
+// =============================================================================
+// vbc_quality_measures.dax
+// Production Clinical Quality & CMS HRRP Value-Based Care DAX Measure Suite
+// Dual Decoupled Star Schemas: Fact_CMS_HRRP & Fact_Hospital_Encounters
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// STAR SCHEMA 1: NATIONAL CMS FY 2026 HRRP BENCHMARKS (Fact_CMS_HRRP)
+// -----------------------------------------------------------------------------
+
+CMS Total Hospitals =
+DISTINCTCOUNT ( Fact_CMS_HRRP[Facility_ID] )
+
+CMS Total Facility-Condition Pairs =
+COUNTROWS ( Fact_CMS_HRRP )
+
+CMS Scored Pairs =
+CALCULATE (
+    COUNTROWS ( Fact_CMS_HRRP ),
+    Fact_CMS_HRRP[Is_Scored_ERR] = 1
+)
+
+CMS Scored Hospital Coverage % =
+DIVIDE (
+    [CMS Scored Pairs],
+    [CMS Total Hospitals],
+    0
+)
+
+CMS Penalized Pairs (ERR > 1.0) =
+CALCULATE (
+    COUNTROWS ( Fact_CMS_HRRP ),
+    Fact_CMS_HRRP[Is_Penalized_ERR] = 1
+)
+
+CMS Penalized Pair Rate % =
+DIVIDE (
+    [CMS Penalized Pairs (ERR > 1.0)],
+    [CMS Scored Pairs],
+    0
+)
+
+// Primary Page 1 ERR KPI across all 11,720 scored facility-condition pairs
+// (unbiased by CMS <11 readmission small-cell MNAR discharge suppression)
+CMS Median ERR =
+CALCULATE (
+    MEDIAN ( Fact_CMS_HRRP[Excess_Readmission_Ratio] ),
+    Fact_CMS_HRRP[Is_Scored_ERR] = 1
+)
+
+// Secondary tooltip-only measure (n = 8,037 uncensored pairs):
+// 3,683 of 11,720 scored pairs (including 82.5% of Hip/Knee) have Number_of_Discharges = BLANK
+// because CMS suppresses discharge counts whenever Number_of_Readmissions < 11 (MNAR bias).
+CMS Uncensored Discharge-Weighted ERR =
+VAR WeightedPredicted =
+    CALCULATE (
+        SUMX (
+            Fact_CMS_HRRP,
+            Fact_CMS_HRRP[Number_of_Discharges] * Fact_CMS_HRRP[Predicted_Readmission_Rate]
+        ),
+        NOT ISBLANK ( Fact_CMS_HRRP[Number_of_Discharges] ),
+        NOT ISBLANK ( Fact_CMS_HRRP[Predicted_Readmission_Rate] ),
+        NOT ISBLANK ( Fact_CMS_HRRP[Expected_Readmission_Rate] )
+    )
+VAR WeightedExpected =
+    CALCULATE (
+        SUMX (
+            Fact_CMS_HRRP,
+            Fact_CMS_HRRP[Number_of_Discharges] * Fact_CMS_HRRP[Expected_Readmission_Rate]
+        ),
+        NOT ISBLANK ( Fact_CMS_HRRP[Number_of_Discharges] ),
+        NOT ISBLANK ( Fact_CMS_HRRP[Predicted_Readmission_Rate] ),
+        NOT ISBLANK ( Fact_CMS_HRRP[Expected_Readmission_Rate] )
+    )
+RETURN
+    DIVIDE ( WeightedPredicted, WeightedExpected, BLANK () )
+
+// -----------------------------------------------------------------------------
+// STAR SCHEMA 2: UCI 130-US HOSPITALS CLINICAL ENCOUNTERS (Fact_Hospital_Encounters)
+// -----------------------------------------------------------------------------
+
+Total Inpatient Encounters =
+COUNTROWS ( Fact_Hospital_Encounters )
+
+Unique Patients =
+DISTINCTCOUNT ( Fact_Hospital_Encounters[Patient_Nbr] )
+
+Eligible Index Admissions =
+CALCULATE (
+    COUNTROWS ( Fact_Hospital_Encounters ),
+    Fact_Hospital_Encounters[Is_Eligible_Index] = 1
+)
+
+In-Hospital Deaths =
+CALCULATE (
+    COUNTROWS ( Fact_Hospital_Encounters ),
+    Fact_Hospital_Encounters[Is_Expired] = 1
+)
+
+In-Hospital Mortality Rate % =
+DIVIDE (
+    [In-Hospital Deaths],
+    [Total Inpatient Encounters],
+    0
+)
+
+Eligible 30d Readmissions =
+CALCULATE (
+    [Eligible Index Admissions],
+    Fact_Hospital_Encounters[Is_Readmitted_30d_Eligible] = 1
+)
+
+30-Day Readmission Rate % =
+DIVIDE (
+    [Eligible 30d Readmissions],
+    [Eligible Index Admissions],
+    0
+)
+
+ALOS (Days) =
+AVERAGE ( Fact_Hospital_Encounters[Time_In_Hospital] )
+
+GMLOS (Days) =
+CALCULATE (
+    EXP (
+        AVERAGEX (
+            Fact_Hospital_Encounters,
+            LN ( Fact_Hospital_Encounters[Time_In_Hospital] )
+        )
+    ),
+    Fact_Hospital_Encounters[Time_In_Hospital] > 0
+)
+
+// Patient-Level Sensitivity Check (First Encounter per Unique Patient)
+First-Encounter 30-Day Readmission Rate % =
+VAR FirstEligible =
+    CALCULATE (
+        [Eligible Index Admissions],
+        Fact_Hospital_Encounters[Is_First_Patient_Encounter] = 1
+    )
+VAR FirstReadmits =
+    CALCULATE (
+        [Eligible 30d Readmissions],
+        Fact_Hospital_Encounters[Is_First_Patient_Encounter] = 1
+    )
+RETURN
+    DIVIDE ( FirstReadmits, FirstEligible, 0 )

@@ -1,0 +1,36 @@
+/// Medicare acute-care facilities across 51 US jurisdictions (50 states + DC).
+table Dim_Facility
+
+	column Facility_ID
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Facility_ID
+
+	column Facility_Name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Facility_Name
+
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+	column Jurisdiction_Type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Jurisdiction_Type
+
+	partition Dim_Facility = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Dim_Facility.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Facility_ID", type text}, {"Facility_Name", type text}, {"State", type text}, {"Jurisdiction_Type", type text}})
+			in
+				#"Changed Types"

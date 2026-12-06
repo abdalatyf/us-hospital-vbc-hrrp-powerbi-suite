@@ -1,0 +1,26 @@
+/// UCI clinical referral/admission source lookup mapped from IDS_mapping.csv.
+table Dim_Admission_Source
+
+	column Admission_Source_ID
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Admission_Source_ID
+
+	column Admission_Source_Desc
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Admission_Source_Desc
+
+	partition Dim_Admission_Source = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Dim_Admission_Source.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Admission_Source_ID", Int64.Type}, {"Admission_Source_Desc", type text}})
+			in
+				#"Changed Types"

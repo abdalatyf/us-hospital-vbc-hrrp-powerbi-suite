@@ -1,0 +1,26 @@
+/// Principal ICD-9-CM diagnosis grouped per Strack et al. (2014) clinical taxonomy.
+table Dim_Primary_Diagnosis
+
+	column Primary_Diag_Key
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Primary_Diag_Key
+
+	column Primary_Diagnosis_Group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Primary_Diagnosis_Group
+
+	partition Dim_Primary_Diagnosis = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Dim_Primary_Diagnosis.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Primary_Diag_Key", Int64.Type}, {"Primary_Diagnosis_Group", type text}})
+			in
+				#"Changed Types"

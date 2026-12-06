@@ -1,0 +1,34 @@
+/// Ordered 10-year patient age brackets (Sort_Order 1-10).
+table Dim_Age_Bracket
+
+	column Age_Bracket_Key
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Age_Bracket_Key
+
+	column Age_Bracket
+		dataType: string
+		summarizeBy: none
+		sortByColumn: Sort_Order
+		sourceColumn: Age_Bracket
+
+	column Sort_Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Sort_Order
+
+	partition Dim_Age_Bracket = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Dim_Age_Bracket.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Age_Bracket_Key", Int64.Type}, {"Age_Bracket", type text}, {"Sort_Order", Int64.Type}})
+			in
+				#"Changed Types"

@@ -1,0 +1,17 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	discourageImplicitMeasures
+
+ref table Dim_Facility
+ref table Dim_CMS_Condition
+ref table Fact_CMS_HRRP
+ref table Dim_Admission_Type
+ref table Dim_Discharge_Disposition
+ref table Dim_Admission_Source
+ref table Dim_Primary_Diagnosis
+ref table Dim_A1C_Stage
+ref table Dim_Glucose_Stage
+ref table Dim_Age_Bracket
+ref table Fact_Hospital_Encounters

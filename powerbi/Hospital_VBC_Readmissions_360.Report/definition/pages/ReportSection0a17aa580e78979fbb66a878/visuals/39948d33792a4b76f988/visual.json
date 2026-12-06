@@ -1,0 +1,308 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "39948d33792a4b76f988",
+  "position": {
+    "x": 24,
+    "y": 225,
+    "z": 4000,
+    "height": 831,
+    "width": 1872,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Encounter_ID"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Encounter_ID",
+              "nativeQueryRef": "Encounter_ID",
+              "displayName": "Encounter ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Patient_Nbr"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Patient_Nbr",
+              "nativeQueryRef": "Patient_Nbr",
+              "displayName": "Patient Nbr"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Age_Bracket"
+                    }
+                  },
+                  "Property": "Age_Bracket"
+                }
+              },
+              "queryRef": "Dim_Age_Bracket.Age_Bracket",
+              "nativeQueryRef": "Age_Bracket",
+              "displayName": "Age"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Primary_Diagnosis"
+                    }
+                  },
+                  "Property": "Primary_Diagnosis_Group"
+                }
+              },
+              "queryRef": "Dim_Primary_Diagnosis.Primary_Diagnosis_Group",
+              "nativeQueryRef": "Primary_Diagnosis_Group",
+              "displayName": "Primary Diagnosis"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Primary_ICD9_Raw"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Primary_ICD9_Raw",
+              "nativeQueryRef": "Primary_ICD9_Raw",
+              "displayName": "ICD-9"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_A1C_Stage"
+                    }
+                  },
+                  "Property": "A1C_Stage_Label"
+                }
+              },
+              "queryRef": "Dim_A1C_Stage.A1C_Stage_Label",
+              "nativeQueryRef": "A1C_Stage_Label",
+              "displayName": "HbA1c"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Glucose_Stage"
+                    }
+                  },
+                  "Property": "Glucose_Stage_Label"
+                }
+              },
+              "queryRef": "Dim_Glucose_Stage.Glucose_Stage_Label",
+              "nativeQueryRef": "Glucose_Stage_Label",
+              "displayName": "Glucose"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Time_In_Hospital"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Time_In_Hospital",
+              "nativeQueryRef": "Time_In_Hospital",
+              "displayName": "LOS (Days)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Num_Medications"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Num_Medications",
+              "nativeQueryRef": "Num_Medications",
+              "displayName": "Meds"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Discharge_Disposition"
+                    }
+                  },
+                  "Property": "Discharge_Disposition_Desc"
+                }
+              },
+              "queryRef": "Dim_Discharge_Disposition.Discharge_Disposition_Desc",
+              "nativeQueryRef": "Discharge_Disposition_Desc",
+              "displayName": "Discharge Disposition"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Hospital_Encounters"
+                    }
+                  },
+                  "Property": "Is_Readmitted_30d_Eligible"
+                }
+              },
+              "queryRef": "Fact_Hospital_Encounters.Is_Readmitted_30d_Eligible",
+              "nativeQueryRef": "Is_Readmitted_30d_Eligible",
+              "displayName": "30d Readmit"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fact_Hospital_Encounters"
+                  }
+                },
+                "Property": "Is_Readmitted_30d_Eligible"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Actionable Patient Encounter Queue (Eligible Index Discharges, Readmitted First)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "Filter5c01be11f68456be8d63913b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Fact_Hospital_Encounters"
+              }
+            },
+            "Property": "Is_Eligible_Index"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "f",
+              "Entity": "Fact_Hospital_Encounters",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "f"
+                          }
+                        },
+                        "Property": "Is_Eligible_Index"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

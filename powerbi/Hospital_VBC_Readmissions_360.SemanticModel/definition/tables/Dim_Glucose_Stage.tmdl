@@ -1,0 +1,34 @@
+/// Ordered serum glucose measurement stage (Sort_Order 1-4).
+table Dim_Glucose_Stage
+
+	column Glucose_Stage_Key
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Glucose_Stage_Key
+
+	column Glucose_Stage_Label
+		dataType: string
+		summarizeBy: none
+		sortByColumn: Sort_Order
+		sourceColumn: Glucose_Stage_Label
+
+	column Sort_Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Sort_Order
+
+	partition Dim_Glucose_Stage = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Dim_Glucose_Stage.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Glucose_Stage_Key", Int64.Type}, {"Glucose_Stage_Label", type text}, {"Sort_Order", Int64.Type}})
+			in
+				#"Changed Types"

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "141b62f4806af0c81b3e",
+  "position": {
+    "x": 1124,
+    "y": 225,
+    "z": 5000,
+    "height": 831,
+    "width": 772,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Facility"
+                    }
+                  },
+                  "Property": "State"
+                }
+              },
+              "queryRef": "Dim_Facility.State",
+              "nativeQueryRef": "State",
+              "displayName": "State"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CMS_HRRP"
+                    }
+                  },
+                  "Property": "CMS Total Hospitals"
+                }
+              },
+              "queryRef": "Fact_CMS_HRRP.CMS Total Hospitals",
+              "nativeQueryRef": "CMS Total Hospitals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CMS_HRRP"
+                    }
+                  },
+                  "Property": "CMS Scored Pairs"
+                }
+              },
+              "queryRef": "Fact_CMS_HRRP.CMS Scored Pairs",
+              "nativeQueryRef": "CMS Scored Pairs"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CMS_HRRP"
+                    }
+                  },
+                  "Property": "CMS Penalized Pair Rate %"
+                }
+              },
+              "queryRef": "Fact_CMS_HRRP.CMS Penalized Pair Rate %",
+              "nativeQueryRef": "CMS Penalized Pair Rate %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CMS_HRRP"
+                    }
+                  },
+                  "Property": "CMS Median ERR"
+                }
+              },
+              "queryRef": "Fact_CMS_HRRP.CMS Median ERR",
+              "nativeQueryRef": "CMS Median ERR"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fact_CMS_HRRP"
+                  }
+                },
+                "Property": "CMS Penalized Pair Rate %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Fact_CMS_HRRP"
+                        }
+                      },
+                      "Property": "CMS ERR Color Hex"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Fact_CMS_HRRP.CMS Median ERR"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'US Jurisdictions Ranked by CMS HRRP Penalty Exposure'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

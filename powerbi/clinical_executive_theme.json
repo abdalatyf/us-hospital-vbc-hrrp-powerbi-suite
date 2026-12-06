@@ -1,0 +1,52 @@
+{
+  "name": "Clinical Executive Healthcare Theme (Colorblind-Safe)",
+  "dataColors": [
+    "#1B6CA8",
+    "#D95F02",
+    "#0F766E",
+    "#64748B",
+    "#D97706",
+    "#7C3AED",
+    "#0284C7",
+    "#475569"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#1B6CA8",
+  "good": "#1B6CA8",
+  "neutral": "#64748B",
+  "bad": "#D95F02",
+  "maximum": "#D95F02",
+  "center": "#94A3B8",
+  "minimum": "#1B6CA8",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#334155"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#475569"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } } }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2E8F0" } }, "radius": 8 }]
+      }
+    }
+  }
+}

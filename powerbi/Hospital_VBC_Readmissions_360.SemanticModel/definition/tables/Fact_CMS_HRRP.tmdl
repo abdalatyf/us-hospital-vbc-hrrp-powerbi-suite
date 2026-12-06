@@ -1,0 +1,178 @@
+/// CMS FY 2026 HRRP benchmarks at 1 row per Medicare Facility x CMS Condition (18,330 pairs; 11,720 scored).
+table Fact_CMS_HRRP
+
+	/// Distinct count of US Medicare acute-care facilities in the current filter context.
+	measure 'CMS Total Hospitals' = DISTINCTCOUNT(Fact_CMS_HRRP[Facility_ID])
+		formatString: #,##0
+		displayFolder: 01. CMS HRRP
+
+	/// Total facility-condition evaluation rows including suppressed pairs.
+	measure 'CMS Total Facility-Condition Pairs' = COUNTROWS(Fact_CMS_HRRP)
+		formatString: #,##0
+		displayFolder: 01. CMS HRRP
+
+	/// Facility-condition pairs with a non-null Excess Readmission Ratio (11,720 nationally).
+	measure 'CMS Scored Pairs' = ```
+			CALCULATE(
+				COUNTROWS(Fact_CMS_HRRP),
+				Fact_CMS_HRRP[Is_Scored_ERR] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 01. CMS HRRP
+
+	/// Share of Medicare hospitals with a scored (non-suppressed) ERR for the active condition.
+	measure 'CMS Scored Hospital Coverage %' = DIVIDE([CMS Scored Pairs], [CMS Total Hospitals], 0)
+		formatString: 0.00%
+		displayFolder: 01. CMS HRRP
+
+	/// Scored pairs exceeding the 1.0000 national benchmark and subject to DRG payment penalties.
+	measure 'CMS Penalized Pairs (ERR > 1.0)' = ```
+			CALCULATE(
+				COUNTROWS(Fact_CMS_HRRP),
+				Fact_CMS_HRRP[Is_Penalized_ERR] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 01. CMS HRRP
+
+	/// Percentage of scored facility-condition pairs with Excess Readmission Ratio > 1.0000.
+	measure 'CMS Penalized Pair Rate %' = DIVIDE([CMS Penalized Pairs (ERR > 1.0)], [CMS Scored Pairs], 0)
+		formatString: 0.00%
+		displayFolder: 01. CMS HRRP
+
+	/// Primary unbiased ERR across all 11,720 scored pairs (immune to CMS <11 readmission MNAR discharge suppression).
+	measure 'CMS Median ERR' = ```
+			CALCULATE(
+				MEDIAN(Fact_CMS_HRRP[Excess_Readmission_Ratio]),
+				Fact_CMS_HRRP[Is_Scored_ERR] = 1
+			)
+			```
+		formatString: 0.0000
+		displayFolder: 01. CMS HRRP
+
+	/// Tooltip-only pooled Predicted/Expected ratio on uncensored pairs (n=8,037); biased upward by CMS <11 small-cell MNAR suppression.
+	measure 'CMS Uncensored Discharge-Weighted ERR' = ```
+			VAR WeightedPredicted =
+				CALCULATE(
+					SUMX(
+						Fact_CMS_HRRP,
+						Fact_CMS_HRRP[Number_of_Discharges] * Fact_CMS_HRRP[Predicted_Readmission_Rate]
+					),
+					NOT ISBLANK(Fact_CMS_HRRP[Number_of_Discharges]),
+					NOT ISBLANK(Fact_CMS_HRRP[Predicted_Readmission_Rate]),
+					NOT ISBLANK(Fact_CMS_HRRP[Expected_Readmission_Rate])
+				)
+			VAR WeightedExpected =
+				CALCULATE(
+					SUMX(
+						Fact_CMS_HRRP,
+						Fact_CMS_HRRP[Number_of_Discharges] * Fact_CMS_HRRP[Expected_Readmission_Rate]
+					),
+					NOT ISBLANK(Fact_CMS_HRRP[Number_of_Discharges]),
+					NOT ISBLANK(Fact_CMS_HRRP[Predicted_Readmission_Rate]),
+					NOT ISBLANK(Fact_CMS_HRRP[Expected_Readmission_Rate])
+				)
+			RETURN
+				DIVIDE(WeightedPredicted, WeightedExpected, BLANK())
+			```
+		formatString: 0.0000
+		displayFolder: 01. CMS HRRP
+
+	/// Hidden semantic color driver implementing exact Medicare HRRP penalty bands (<=1.0000 Blue, 1.0001-1.1000 Amber, >1.1000 Vermilion).
+	measure 'CMS ERR Color Hex' = ```
+			SWITCH(
+				TRUE(),
+				ISBLANK([CMS Median ERR]), "#64748B",
+				[CMS Median ERR] <= 1.0000, "#1B6CA8",
+				[CMS Median ERR] <= 1.1000, "#D97706",
+				"#D95F02"
+			)
+			```
+		formatString: @
+		isHidden
+		displayFolder: 01. CMS HRRP
+
+	column Facility_ID
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Facility_ID
+
+	column Measure_Name
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Measure_Name
+
+	column Number_of_Discharges
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Number_of_Discharges
+
+	column Excess_Readmission_Ratio
+		dataType: decimal
+		formatString: 0.0000
+		summarizeBy: sum
+		sourceColumn: Excess_Readmission_Ratio
+
+	column Predicted_Readmission_Rate
+		dataType: decimal
+		formatString: 0.0000
+		summarizeBy: sum
+		sourceColumn: Predicted_Readmission_Rate
+
+	column Expected_Readmission_Rate
+		dataType: decimal
+		formatString: 0.0000
+		summarizeBy: sum
+		sourceColumn: Expected_Readmission_Rate
+
+	column Number_of_Readmissions
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Number_of_Readmissions
+
+	column Footnote
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Footnote
+
+	column Start_Date
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Start_Date
+
+	column End_Date
+		dataType: string
+		summarizeBy: none
+		sourceColumn: End_Date
+
+	column Is_Scored_ERR
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_Scored_ERR
+
+	column Is_Penalized_ERR
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_Penalized_ERR
+
+	partition Fact_CMS_HRRP = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Fact_CMS_HRRP.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Facility_ID", type text}, {"Measure_Name", type text}, {"Number_of_Discharges", Int64.Type}, {"Excess_Readmission_Ratio", type number}, {"Predicted_Readmission_Rate", type number}, {"Expected_Readmission_Rate", type number}, {"Number_of_Readmissions", Int64.Type}, {"Footnote", type text}, {"Start_Date", type text}, {"End_Date", type text}, {"Is_Scored_ERR", Int64.Type}, {"Is_Penalized_ERR", Int64.Type}})
+			in
+				#"Changed Types"

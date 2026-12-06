@@ -1,0 +1,1 @@
+expression DataFolder = "D:\Studying\Tech\Medical AI Lead\Track_02_Milestones\Topic_2_3\project\star_schema\csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

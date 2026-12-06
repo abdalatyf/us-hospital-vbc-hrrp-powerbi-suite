@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Hospital_VBC_Readmissions_360"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1fa9fe9a-ae1c-5c25-9790-75befb06019b"
+  }
+}

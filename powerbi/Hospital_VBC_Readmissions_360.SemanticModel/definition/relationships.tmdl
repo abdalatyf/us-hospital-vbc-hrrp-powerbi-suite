@@ -1,0 +1,35 @@
+relationship 'Fact_CMS_HRRP to Dim_Facility'
+	fromColumn: Fact_CMS_HRRP.Facility_ID
+	toColumn: Dim_Facility.Facility_ID
+
+relationship 'Fact_CMS_HRRP to Dim_CMS_Condition'
+	fromColumn: Fact_CMS_HRRP.Measure_Name
+	toColumn: Dim_CMS_Condition.Measure_Name
+
+relationship 'Fact_Hospital_Encounters to Dim_Admission_Type'
+	fromColumn: Fact_Hospital_Encounters.Admission_Type_ID
+	toColumn: Dim_Admission_Type.Admission_Type_ID
+
+relationship 'Fact_Hospital_Encounters to Dim_Discharge_Disposition'
+	fromColumn: Fact_Hospital_Encounters.Discharge_Disposition_ID
+	toColumn: Dim_Discharge_Disposition.Discharge_Disposition_ID
+
+relationship 'Fact_Hospital_Encounters to Dim_Admission_Source'
+	fromColumn: Fact_Hospital_Encounters.Admission_Source_ID
+	toColumn: Dim_Admission_Source.Admission_Source_ID
+
+relationship 'Fact_Hospital_Encounters to Dim_Primary_Diagnosis'
+	fromColumn: Fact_Hospital_Encounters.Primary_Diag_Key
+	toColumn: Dim_Primary_Diagnosis.Primary_Diag_Key
+
+relationship 'Fact_Hospital_Encounters to Dim_A1C_Stage'
+	fromColumn: Fact_Hospital_Encounters.A1C_Stage_Key
+	toColumn: Dim_A1C_Stage.A1C_Stage_Key
+
+relationship 'Fact_Hospital_Encounters to Dim_Glucose_Stage'
+	fromColumn: Fact_Hospital_Encounters.Glucose_Stage_Key
+	toColumn: Dim_Glucose_Stage.Glucose_Stage_Key
+
+relationship 'Fact_Hospital_Encounters to Dim_Age_Bracket'
+	fromColumn: Fact_Hospital_Encounters.Age_Bracket_Key
+	toColumn: Dim_Age_Bracket.Age_Bracket_Key

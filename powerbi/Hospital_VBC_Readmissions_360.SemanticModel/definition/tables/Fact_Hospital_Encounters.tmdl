@@ -1,0 +1,251 @@
+/// UCI 130-US Hospitals inpatient encounters at 1 row per Encounter_ID (101,766 stays; 71,518 patients).
+table Fact_Hospital_Encounters
+
+	/// Total inpatient encounters across all 130 US hospitals (101,766 stays).
+	measure 'Total Inpatient Encounters' = COUNTROWS(Fact_Hospital_Encounters)
+		formatString: #,##0
+		displayFolder: 02. UCI Clinical Quality
+
+	/// Distinct patient count (71,518 unique patients across 101,766 encounters).
+	measure 'Unique Patients' = DISTINCTCOUNT(Fact_Hospital_Encounters[Patient_Nbr])
+		formatString: #,##0
+		displayFolder: 02. UCI Clinical Quality
+
+	/// CMS-aligned eligible index discharges excluding Expired, Hospice, and Short-Term Transfers.
+	measure 'Eligible Index Admissions' = ```
+			CALCULATE(
+				COUNTROWS(Fact_Hospital_Encounters),
+				Fact_Hospital_Encounters[Is_Eligible_Index] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 02. UCI Clinical Quality
+
+	/// Encounters ending in inpatient expiration (excluded from readmission denominator).
+	measure 'In-Hospital Deaths' = ```
+			CALCULATE(
+				COUNTROWS(Fact_Hospital_Encounters),
+				Fact_Hospital_Encounters[Is_Expired] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 02. UCI Clinical Quality
+
+	/// Percentage of total inpatient encounters ending in in-hospital expiration.
+	measure 'In-Hospital Mortality Rate %' = DIVIDE([In-Hospital Deaths], [Total Inpatient Encounters], 0)
+		formatString: 0.00%
+		displayFolder: 02. UCI Clinical Quality
+
+	/// 30-day readmissions occurring among CMS-eligible index discharges.
+	measure 'Eligible 30d Readmissions' = ```
+			CALCULATE(
+				[Eligible Index Admissions],
+				Fact_Hospital_Encounters[Is_Readmitted_30d_Eligible] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 02. UCI Clinical Quality
+
+	/// CMS-aligned 30-day readmission rate using Eligible Index Admissions in the denominator.
+	measure '30-Day Readmission Rate %' = DIVIDE([Eligible 30d Readmissions], [Eligible Index Admissions], 0)
+		formatString: 0.00%
+		displayFolder: 02. UCI Clinical Quality
+
+	/// Arithmetic mean inpatient Length of Stay in days.
+	measure 'ALOS (Days)' = AVERAGE(Fact_Hospital_Encounters[Time_In_Hospital])
+		formatString: #,##0.00
+		displayFolder: 02. UCI Clinical Quality
+
+	/// Geometric Mean Length of Stay guarded to Time_In_Hospital > 0 to avoid LN(0) errors.
+	measure 'GMLOS (Days)' = ```
+			CALCULATE(
+				EXP(
+					AVERAGEX(
+						Fact_Hospital_Encounters,
+						LN(Fact_Hospital_Encounters[Time_In_Hospital])
+					)
+				),
+				Fact_Hospital_Encounters[Time_In_Hospital] > 0
+			)
+			```
+		formatString: #,##0.00
+		displayFolder: 02. UCI Clinical Quality
+
+	/// Patient-level sensitivity check restricted to each patient's earliest encounter.
+	measure 'First-Encounter 30-Day Readmission Rate %' = ```
+			VAR FirstEligible =
+				CALCULATE(
+					[Eligible Index Admissions],
+					Fact_Hospital_Encounters[Is_First_Patient_Encounter] = 1
+				)
+			VAR FirstReadmits =
+				CALCULATE(
+					[Eligible 30d Readmissions],
+					Fact_Hospital_Encounters[Is_First_Patient_Encounter] = 1
+				)
+			RETURN
+				DIVIDE(FirstReadmits, FirstEligible, 0)
+			```
+		formatString: 0.00%
+		displayFolder: 02. UCI Clinical Quality
+
+	column Encounter_ID
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Encounter_ID
+
+	column Patient_Nbr
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Patient_Nbr
+
+	column Admission_Type_ID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Admission_Type_ID
+
+	column Discharge_Disposition_ID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Discharge_Disposition_ID
+
+	column Admission_Source_ID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Admission_Source_ID
+
+	column Primary_Diag_Key
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Primary_Diag_Key
+
+	column A1C_Stage_Key
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: A1C_Stage_Key
+
+	column Glucose_Stage_Key
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Glucose_Stage_Key
+
+	column Age_Bracket_Key
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Age_Bracket_Key
+
+	column Primary_ICD9_Raw
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Primary_ICD9_Raw
+
+	column Time_In_Hospital
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Time_In_Hospital
+
+	column Num_Lab_Procedures
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Num_Lab_Procedures
+
+	column Num_Procedures
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Num_Procedures
+
+	column Num_Medications
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Num_Medications
+
+	column Number_Diagnoses
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Number_Diagnoses
+
+	column Insulin_Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Insulin_Status
+
+	column Medication_Changed
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Medication_Changed
+
+	column Readmitted_Raw
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Readmitted_Raw
+
+	column Is_Eligible_Index
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_Eligible_Index
+
+	column Is_Readmitted_30d_Raw
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_Readmitted_30d_Raw
+
+	column Is_Readmitted_30d_Eligible
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_Readmitted_30d_Eligible
+
+	column Is_Expired
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_Expired
+
+	column Is_First_Patient_Encounter
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Is_First_Patient_Encounter
+
+	partition Fact_Hospital_Encounters = m
+		mode: import
+		source =
+			let
+				// Load star schema CSV table from parameterized DataFolder
+				#"Loaded CSV" = Csv.Document(File.Contents(DataFolder & "\Fact_Hospital_Encounters.csv"), [Delimiter=",", Columns=23, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				// Promote first row to column headers
+				#"Promoted Headers" = Table.PromoteHeaders(#"Loaded CSV", [PromoteAllScalars=true]),
+				// Enforce semantic column data types
+				#"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Encounter_ID", Int64.Type}, {"Patient_Nbr", Int64.Type}, {"Admission_Type_ID", Int64.Type}, {"Discharge_Disposition_ID", Int64.Type}, {"Admission_Source_ID", Int64.Type}, {"Primary_Diag_Key", Int64.Type}, {"A1C_Stage_Key", Int64.Type}, {"Glucose_Stage_Key", Int64.Type}, {"Age_Bracket_Key", Int64.Type}, {"Primary_ICD9_Raw", type text}, {"Time_In_Hospital", Int64.Type}, {"Num_Lab_Procedures", Int64.Type}, {"Num_Procedures", Int64.Type}, {"Num_Medications", Int64.Type}, {"Number_Diagnoses", Int64.Type}, {"Insulin_Status", type text}, {"Medication_Changed", type text}, {"Readmitted_Raw", type text}, {"Is_Eligible_Index", Int64.Type}, {"Is_Readmitted_30d_Raw", Int64.Type}, {"Is_Readmitted_30d_Eligible", Int64.Type}, {"Is_Expired", Int64.Type}, {"Is_First_Patient_Encounter", Int64.Type}})
+			in
+				#"Changed Types"
