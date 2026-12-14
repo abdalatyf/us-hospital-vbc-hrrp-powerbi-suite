@@ -62,7 +62,12 @@ class TestTMDLSemanticModelCompliance:
 
         expr_txt = (def_dir / "expressions.tmdl").read_text(encoding="utf-8")
         m = re.search(r'expression DataFolder = "([^"]+)"', expr_txt)
-        assert m and Path(m.group(1)).exists(), "DataFolder M parameter must point to existing CSV directory."
+        assert m and m.group(1).replace("\\", "/").endswith("star_schema/csv"), (
+            "DataFolder M parameter must point to star_schema/csv."
+        )
+        assert (PROJECT / "star_schema" / "csv").is_dir(), (
+            "Generated star_schema/csv directory must exist (run etl/build_star_schema.py)."
+        )
 
         model_txt = (def_dir / "model.tmdl").read_text(encoding="utf-8")
         assert "\tdiscourageImplicitMeasures" in model_txt
